@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>掷骰子程序 - Dice Roller</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .dice-type-selector {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .dice-type-btn {
+            flex: 1;
+            padding: 15px 25px;
+            border: 3px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dice-type-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .dice-type-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .dice-display {
+            text-align: center;
+            margin: 40px 0;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .dice-result {
+            font-size: 6em;
+            font-weight: bold;
+            color: #667eea;
+            line-height: 1;
+            transition: all 0.3s ease;
+        }
+
+        .dice-result.rolling {
+            animation: rollAnimation 0.1s infinite;
+        }
+
+        @keyframes rollAnimation {
+            0%, 100% { transform: rotate(-5deg) scale(0.95); }
+            50% { transform: rotate(5deg) scale(1.05); }
+        }
+
+        .dice-label {
+            font-size: 1.2em;
+            color: #666;
+            margin-top: 10px;
+        }
+
+        .controls {
+            margin-bottom: 25px;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .control-group input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .control-group input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            cursor: pointer;
+            color: #555;
+            font-weight: 500;
+            user-select: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .results-section {
+            margin-top: 30px;
+        }
+
+        .results-title {
+            font-size: 1.3em;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .results-list {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            padding: 10px;
+            margin-bottom: 8px;
+            background: white;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .result-number {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .result-label {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .statistics {
+            margin-top: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            color: white;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .stat-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .stat-label {
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 1.5em;
+            }
+
+            .dice-result {
+                font-size: 4em;
+            }
+
+            .dice-type-selector {
+                flex-direction: column;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+
+        .loading-indicator {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎲 掷骰子程序</h1>
+
+        <div class="dice-type-selector">
+            <button class="dice-type-btn active" data-type="coc">
+                COC (d100)
+            </button>
+            <button class="dice-type-btn" data-type="dnd">
+                DND (d20)
+            </button>
+        </div>
+
+        <div class="dice-display">
+            <div class="dice-result" id="diceResult">?</div>
+            <div class="dice-label" id="diceLabel">点击按钮开始投掷</div>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="rollCount">投掷次数：</label>
+                <input type="number" id="rollCount" min="1" max="100" value="1">
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="skipAnimation">
+                <label for="skipAnimation">跳过动画，直接显示结果</label>
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <button class="btn btn-primary" id="rollBtn">
+                🎲 投掷骰子
+            </button>
+        </div>
+
+        <div class="results-section hidden" id="resultsSection">
+            <div class="results-title">投掷结果</div>
+            <div class="results-list" id="resultsList"></div>
+            <div class="statistics" id="statistics"></div>
+        </div>
+    </div>
+
+    <script>
+        class DiceRoller {
+            constructor() {
+                this.diceType = 'coc';
+                this.maxValue = 100;
+                this.skipAnimation = false;
+                this.isRolling = false;
+                this.results = [];
+
+                this.initElements();
+                this.loadPreferences();
+                this.bindEvents();
+            }
+
+            initElements() {
+                this.diceResult = document.getElementById('diceResult');
+                this.diceLabel = document.getElementById('diceLabel');
+                this.rollCountInput = document.getElementById('rollCount');
+                this.skipAnimationCheckbox = document.getElementById('skipAnimation');
+                this.rollBtn = document.getElementById('rollBtn');
+                this.resultsSection = document.getElementById('resultsSection');
+                this.resultsList = document.getElementById('resultsList');
+                this.statistics = document.getElementById('statistics');
+                this.diceTypeBtns = document.querySelectorAll('.dice-type-btn');
+            }
+
+            loadPreferences() {
+                const savedSkipAnimation = localStorage.getItem('skipAnimation');
+                if (savedSkipAnimation !== null) {
+                    this.skipAnimation = savedSkipAnimation === 'true';
+                    this.skipAnimationCheckbox.checked = this.skipAnimation;
+                }
+            }
+
+            savePreferences() {
+                localStorage.setItem('skipAnimation', this.skipAnimation);
+            }
+
+            bindEvents() {
+                this.diceTypeBtns.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        this.changeDiceType(btn.dataset.type);
+                    });
+                });
+
+                this.skipAnimationCheckbox.addEventListener('change', () => {
+                    this.skipAnimation = this.skipAnimationCheckbox.checked;
+                    this.savePreferences();
+                });
+
+                this.rollBtn.addEventListener('click', () => {
+                    this.roll();
+                });
+
+                this.rollCountInput.addEventListener('input', () => {
+                    const value = parseInt(this.rollCountInput.value);
+                    if (value < 1) this.rollCountInput.value = 1;
+                    if (value > 100) this.rollCountInput.value = 100;
+                });
+            }
+
+            changeDiceType(type) {
+                this.diceType = type;
+                this.maxValue = type === 'coc' ? 100 : 20;
+
+                this.diceTypeBtns.forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.type === type);
+                });
+
+                this.diceResult.textContent = '?';
+                this.diceLabel.textContent = '点击按钮开始投掷';
+                this.resultsSection.classList.add('hidden');
+                this.results = [];
+            }
+
+            async roll() {
+                if (this.isRolling) return;
+
+                const rollCount = parseInt(this.rollCountInput.value);
+                this.results = [];
+                this.isRolling = true;
+                this.rollBtn.disabled = true;
+                this.rollBtn.innerHTML = '<span class="loading-indicator"></span>';
+
+                if (rollCount === 1) {
+                    await this.rollSingle();
+                } else {
+                    await this.rollMultiple(rollCount);
+                }
+
+                this.isRolling = false;
+                this.rollBtn.disabled = false;
+                this.rollBtn.innerHTML = '🎲 投掷骰子';
+            }
+
+            async rollSingle() {
+                const result = this.getRandomNumber();
+                
+                if (this.skipAnimation) {
+                    this.diceResult.textContent = result;
+                    this.diceLabel.textContent = `${this.getDiceTypeName()} 投掷结果`;
+                } else {
+                    await this.animateRoll(result);
+                }
+
+                this.results.push(result);
+                this.resultsSection.classList.add('hidden');
+            }
+
+            async rollMultiple(count) {
+                this.resultsSection.classList.remove('hidden');
+                
+                for (let i = 0; i < count; i++) {
+                    const result = this.getRandomNumber();
+                    this.results.push(result);
+
+                    if (!this.skipAnimation) {
+                        await this.animateRoll(result, i + 1, count);
+                        await this.sleep(300);
+                    }
+                }
+
+                if (this.skipAnimation) {
+                    this.diceResult.textContent = this.results[this.results.length - 1];
+                    this.diceLabel.textContent = `完成 ${count} 次投掷`;
+                }
+
+                this.displayResults();
+            }
+
+            async animateRoll(finalValue, current = null, total = null) {
+                const duration = 1000;
+                const steps = 20;
+                const stepDuration = duration / steps;
+
+                this.diceResult.classList.add('rolling');
+
+                for (let i = 0; i < steps; i++) {
+                    this.diceResult.textContent = this.getRandomNumber();
+                    
+                    if (current && total) {
+                        this.diceLabel.textContent = `投掷中... (${current}/${total})`;
+                    } else {
+                        this.diceLabel.textContent = '投掷中...';
+                    }
+                    
+                    await this.sleep(stepDuration);
+                }
+
+                this.diceResult.classList.remove('rolling');
+                this.diceResult.textContent = finalValue;
+                
+                if (current && total) {
+                    this.diceLabel.textContent = `第 ${current} 次: ${finalValue}`;
+                } else {
+                    this.diceLabel.textContent = `${this.getDiceTypeName()} 投掷结果`;
+                }
+            }
+
+            displayResults() {
+                this.resultsList.innerHTML = '';
+                
+                this.results.forEach((result, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'result-item';
+                    item.innerHTML = `
+                        <span class="result-label">第 ${index + 1} 次</span>
+                        <span class="result-number">${result}</span>
+                    `;
+                    this.resultsList.appendChild(item);
+                });
+
+                this.displayStatistics();
+            }
+
+            displayStatistics() {
+                const sum = this.results.reduce((a, b) => a + b, 0);
+                const average = (sum / this.results.length).toFixed(2);
+                const min = Math.min(...this.results);
+                const max = Math.max(...this.results);
+
+                this.statistics.innerHTML = `
+                    <div class="stat-row">
+                        <span class="stat-label">总计：</span>
+                        <span class="stat-value">${sum}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">平均值：</span>
+                        <span class="stat-value">${average}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">最小值：</span>
+                        <span class="stat-value">${min}</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">最大值：</span>
+                        <span class="stat-value">${max}</span>
+                    </div>
+                `;
+            }
+
+            getRandomNumber() {
+                return Math.floor(Math.random() * this.maxValue) + 1;
+            }
+
+            getDiceTypeName() {
+                return this.diceType === 'coc' ? 'COC (d100)' : 'DND (d20)';
+            }
+
+            sleep(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new DiceRoller();
+        });
+    </script>
+</body>
+</html>
